@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Your Name – Animation</title>
+<title>Your Name – Selected Work</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500&display=swap">
 <style>
 :root{
@@ -22,7 +22,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 body{margin:0;background:var(--bg,var(--wall));transition:background-color .9s ease;color:var(--ink);font-family:var(--sans);line-height:1.55;overflow-x:hidden}
 
-/* each room of the gallery is painted to answer its artwork; neutral in the entrance and exit */
+/* wall color per room: change these four values to repaint the gallery */
 body[data-room="1"]{--bg:#f2a68c}
 body[data-room="2"]{--bg:#9fbbea}
 body[data-room="3"]{--bg:#dba8d0}
@@ -38,7 +38,7 @@ body[data-room="4"]{--bg:#a9d8a0}
 :root[data-theme="dark"] body[data-room="3"]{--bg:#5b2a55}
 :root[data-theme="dark"] body[data-room="4"]{--bg:#2c5a3a}
 
-/* the one memorable thing: a gallery spotlight that follows the cursor */
+/* gallery spotlight that follows the cursor */
 .spot{position:fixed;inset:0;pointer-events:none;z-index:5;
   background:radial-gradient(circle 46vmax at var(--mx,50%) var(--my,30%),transparent 0,transparent 25%,var(--shade) 100%)}
 
@@ -59,8 +59,13 @@ main{max-width:1400px;margin:0 auto;padding:4vh 6vw 10vh}
 
 .frame{margin:0;background:var(--frame);padding:clamp(8px,1.2vw,14px);box-shadow:0 2px 3px rgba(0,0,0,.25),0 30px 50px -18px rgba(0,0,0,.45)}
 .mat{background:var(--mat);padding:clamp(14px,3vw,38px)}
-.art{display:block;width:100%;height:auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.piece:not(.live) .art *{animation-play-state:paused}
+
+/* the art slot: shows a placeholder until an image file is found */
+.slot{position:relative;aspect-ratio:var(--ar,4/3);background:#ebe8e1;border:1.5px dashed #8d8a83;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;text-align:center;padding:1rem;color:#4a4a47}
+.slot b{font-family:var(--serif);font-weight:400;font-size:clamp(1.3rem,2.4vw,2rem)}
+.slot span{font-size:.85rem}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#ebe8e1}
 
 .placard{background:var(--placard);padding:1.1rem 1.2rem 1.2rem;box-shadow:0 1px 2px rgba(0,0,0,.2);font-size:.88rem;color:var(--muted)}
 .placard h2{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.7rem;line-height:1.1;margin:0 0 .35rem;color:var(--ink)}
@@ -71,33 +76,12 @@ footer{max-width:1400px;margin:0 auto;padding:6vh 6vw 10vh;display:flex;justify-
 footer h3{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,5vw,3.6rem);line-height:1;margin:0}
 footer a{color:var(--ink);font-size:1.05rem}
 
-/* artwork animations */
-@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(var(--dx),var(--dy)) scale(1.35)}100%{transform:translate(0,0) scale(1)}}
-.tide circle{animation:drift var(--t) ease-in-out infinite}
-@keyframes swing{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
-.pend g{animation:swing 3.6s ease-in-out infinite alternate}
-@keyframes scroll{to{transform:translateX(-480px)}}
-.bus .l1{animation:scroll 16s linear infinite}.bus .l2{animation:scroll 7s linear infinite}
-@keyframes rain{to{transform:translate(-30px,270px)}}
-.bus .rain{animation:rain .9s linear infinite}
-@keyframes bounce{
-  0%,100%{transform:translateY(0) scale(1.32,.68);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
-  14%{transform:translateY(-70px) scale(.9,1.14);animation-timing-function:cubic-bezier(.3,.6,.5,1)}
-  50%{transform:translateY(-200px) scale(1,1);animation-timing-function:cubic-bezier(.5,0,.7,.4)}
-  86%{transform:translateY(-70px) scale(.9,1.14);animation-timing-function:cubic-bezier(.6,0,.8,.3)}}
-@keyframes shadow{0%,100%{transform:scale(1.2);opacity:.45}50%{transform:scale(.45);opacity:.15}}
-.ball .b{transform-origin:180px 292px;animation:bounce 1.5s infinite}
-.ball .sh{transform-origin:180px 296px;animation:shadow 1.5s ease-in-out infinite}
-
 @media (max-width:760px){
   .piece{display:block;margin-bottom:14vh}
   .placard{margin:1.2rem 0 0}
   .spot{display:none}
 }
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}.spot{display:none}
-  .art *{animation:none!important}
-}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spot{display:none}body{transition:none}}
 </style>
 </head>
 <body>
@@ -106,69 +90,77 @@ footer a{color:var(--ink);font-size:1.05rem}
 <header class="hero" data-r="0">
   <h1>Your Name</h1>
   <div class="meta">
-    <p>Animator and illustrator. Four selected films, 2022 to 2026.</p>
-    <a class="go" href="#tidepool">Enter the gallery</a>
+    <p>Animator and illustrator. Selected work, 2022 to 2026.</p>
+    <a class="go" href="#piece-1">Enter the gallery</a>
   </div>
 </header>
 
+<!--
+  HOW TO ADD YOUR ART
+  1. Put your image in the same folder as this file and name it art-1.jpg, art-2.jpg, etc.
+     (PNG works too: change the .jpg in the src to .png)
+  2. If your art is a different shape, change --ar in the slot, e.g. 16/9, 1/1, 3/4, 4/5.
+  3. Edit the title, year and description in the placard beside it.
+  Until an image file is found, the dashed placeholder shows.
+-->
 <main>
-  <section class="piece l" id="tidepool" data-r="1">
+  <section class="piece l" id="piece-1" data-r="1">
     <figure class="frame"><div class="mat">
-      <svg class="art tide" viewBox="0 0 400 300" role="img" aria-label="Soft glowing shapes drifting and merging on a deep teal ground">
-        <rect width="400" height="300" fill="#1f4e5f"/>
-        <circle cx="110" cy="120" r="70" fill="#e86f51" style="--dx:90px;--dy:30px;--t:9s"/>
-        <circle cx="280" cy="90" r="55" fill="#f2c14e" style="--dx:-80px;--dy:70px;--t:11s"/>
-        <circle cx="210" cy="220" r="80" fill="#7fc8a9" style="--dx:-60px;--dy:-60px;--t:13s"/>
-        <circle cx="330" cy="230" r="40" fill="#f4eee0" style="--dx:-120px;--dy:-40px;--t:8s"/>
-        <circle cx="70" cy="240" r="35" fill="#b6e3d4" style="--dx:100px;--dy:-80px;--t:10s"/>
-      </svg>
+      <div class="slot" style="--ar:4/3">
+        <b>Artwork 1</b><span>Add art-1.jpg next to this file</span>
+        <img src="art-1.jpg" alt="Artwork 1: describe your piece here" onerror="this.remove()">
+      </div>
     </div></figure>
     <aside class="placard">
-      <h2>Tidepool</h2>
-      <p class="yr">2026</p>
-      <p>2D digital animation, looped. 1 min 20 s.</p>
-      <p>Replace this line with a sentence about what the piece is about.</p>
+      <h2>Title of piece</h2>
+      <p class="yr">Year</p>
+      <p>Medium and size.</p>
+      <p>Add a sentence or two about this piece.</p>
     </aside>
   </section>
 
   <section class="piece s r" data-r="2">
     <figure class="frame"><div class="mat">
-      <svg class="art pend" viewBox="0 0 300 400" role="img" aria-label="Ten pendulums swinging out of phase against a mustard yellow ground"></svg>
+      <div class="slot" style="--ar:3/4">
+        <b>Artwork 2</b><span>Add art-2.jpg next to this file</span>
+        <img src="art-2.jpg" alt="Artwork 2: describe your piece here" onerror="this.remove()">
+      </div>
     </div></figure>
     <aside class="placard">
-      <h2>Metronome Garden</h2>
-      <p class="yr">2025</p>
-      <p>Procedural animation. 30 s loop.</p>
-      <p>Replace this line with a sentence about the process or the idea.</p>
+      <h2>Title of piece</h2>
+      <p class="yr">Year</p>
+      <p>Medium and size.</p>
+      <p>Add a sentence or two about this piece.</p>
     </aside>
   </section>
 
   <section class="piece r" data-r="3">
     <figure class="frame"><div class="mat">
-      <svg class="art bus" viewBox="0 0 480 270" role="img" aria-label="A night city scrolling past a bus window in the rain"></svg>
+      <div class="slot" style="--ar:16/9">
+        <b>Artwork 3</b><span>Add art-3.jpg next to this file</span>
+        <img src="art-3.jpg" alt="Artwork 3: describe your piece here" onerror="this.remove()">
+      </div>
     </div></figure>
     <aside class="placard">
-      <h2>Night Bus</h2>
-      <p class="yr">2024</p>
-      <p>2D animation with layered parallax. 3 min 10 s.</p>
-      <p>Replace this line with a sentence about the story or the festival screenings.</p>
+      <h2>Title of piece</h2>
+      <p class="yr">Year</p>
+      <p>Medium and size.</p>
+      <p>Add a sentence or two about this piece.</p>
     </aside>
   </section>
 
   <section class="piece s l" data-r="4">
     <figure class="frame"><div class="mat">
-      <svg class="art ball" viewBox="0 0 360 360" role="img" aria-label="A red ball bouncing with squash and stretch on a coral ground">
-        <rect width="360" height="360" fill="#f0b8a0"/>
-        <rect y="296" width="360" height="64" fill="#e9573f"/>
-        <ellipse class="sh" cx="180" cy="300" rx="44" ry="7" fill="#7a2418"/>
-        <g class="b"><circle cx="180" cy="258" r="34" fill="#1c1e21"/><circle cx="168" cy="246" r="8" fill="#f6f5f1" opacity=".7"/></g>
-      </svg>
+      <div class="slot" style="--ar:1/1">
+        <b>Artwork 4</b><span>Add art-4.jpg next to this file</span>
+        <img src="art-4.jpg" alt="Artwork 4: describe your piece here" onerror="this.remove()">
+      </div>
     </div></figure>
     <aside class="placard">
-      <h2>Small Hours</h2>
-      <p class="yr">2022</p>
-      <p>Hand-drawn animation exercise. 12 frames, looped.</p>
-      <p>Replace this line with a sentence about this piece.</p>
+      <h2>Title of piece</h2>
+      <p class="yr">Year</p>
+      <p>Medium and size.</p>
+      <p>Add a sentence or two about this piece.</p>
     </aside>
   </section>
 </main>
@@ -180,61 +172,9 @@ footer a{color:var(--ink);font-size:1.05rem}
 
 <script>
 (function(){
-  var NS='http://www.w3.org/2000/svg';
-  function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
-
-  // pendulums
-  var p=document.querySelector('.pend');
-  el('rect',{width:300,height:400,fill:'#e8b04a'},p);
-  el('rect',{x:10,y:24,width:280,height:6,fill:'#241d19'},p);
-  for(var i=0;i<10;i++){
-    var x=30+i*27, len=150+Math.sin(i/9*Math.PI)*120;
-    var g=el('g',{style:'transform-origin:'+x+'px 30px;animation-delay:'+(-i*.34)+'s'},p);
-    el('line',{x1:x,y1:30,x2:x,y2:30+len,stroke:'#241d19','stroke-width':1.5},g);
-    el('circle',{cx:x,cy:30+len,r:9,fill:i%3==0?'#d1432f':'#241d19'},g);
-  }
-
-  // night bus
-  var b=document.querySelector('.bus');
-  el('rect',{width:480,height:270,fill:'#16163f'},b);
-  el('circle',{cx:380,cy:60,r:22,fill:'#f4eee0'},b);
-  function layer(cls,hMin,hMax,col,lit,y){
-    var g=el('g',{class:cls},b);
-    for(var r=0;r<2;r++){
-      var x=0;
-      while(x<480){
-        var w=30+rnd()*40,h=hMin+rnd()*(hMax-hMin);
-        el('rect',{x:x+r*480,y:y-h,width:w,height:h+60,fill:col},g);
-        if(lit){for(var wy=y-h+10;wy<y-6;wy+=16)for(var wx=x+6;wx<x+w-8;wx+=12)
-          if(rnd()>.62)el('rect',{x:wx+r*480,y:wy,width:5,height:7,fill:'#f2c14e'},g)}
-        x+=w+4;
-      }
-    }
-    return g;
-  }
-  layer('l1',60,130,'#2a2a66',true,200);
-  var l2=layer('l2',20,50,'#0d0d2b',false,235);
-  for(var r=0;r<2;r++)for(var k=0;k<3;k++){
-    var lx=r*480+40+k*160;
-    el('rect',{x:lx,y:150,width:3,height:90,fill:'#0d0d2b'},l2);
-    el('circle',{cx:lx+1.5,cy:150,r:6,fill:'#f2c14e'},l2);
-  }
-  el('rect',{x:0,y:235,width:480,height:40,fill:'#0a0a1f'},b);
-  var rg=el('g',{class:'rain',opacity:.5},b);
-  for(var d=0;d<26;d++){var rx=rnd()*520,ry=rnd()*270-270;el('line',{x1:rx,y1:ry,x2:rx-6,y2:ry+22,stroke:'#b9c2ff','stroke-width':1},rg)}
-  el('rect',{x:12,y:12,width:456,height:246,rx:14,fill:'none',stroke:'#0a0a1f','stroke-width':24},b);
-
-  // run animations only for pieces on screen
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('live',e.isIntersecting)})},{threshold:.15});
-  document.querySelectorAll('.piece').forEach(function(s){io.observe(s)});
-
-  // repaint the wall as each section reaches the middle of the screen
   var rio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)document.body.setAttribute('data-room',e.target.getAttribute('data-r'))})},{rootMargin:'-50% 0px -50% 0px',threshold:0});
   document.querySelectorAll('[data-r]').forEach(function(s){rio.observe(s)});
-
-  // spotlight follows pointer
-  var sp=document.querySelector('.spot'),root=document.documentElement;
+  var root=document.documentElement;
   window.addEventListener('pointermove',function(e){
     root.style.setProperty('--mx',e.clientX+'px');root.style.setProperty('--my',e.clientY+'px');
   },{passive:true});
